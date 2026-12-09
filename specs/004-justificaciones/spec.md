@@ -26,6 +26,7 @@ Aprobadas por el usuario el 2026-11-11 (principio 1, supuesto A-09 del plan). Ni
 | [`expo-image-manipulator`](https://docs.expo.dev/versions/v57.0.0/sdk/imagemanipulator/) | Redimensionar y recomprimir a JPEG hasta < 300 KB antes de enviar (RNF-402, D-403). | Solo `quality` del picker: no redimensiona y en iOS se ignora en PNG. Comprimir en el servidor: la foto pesada ya consumió datos móviles. |
 | [`expo-file-system`](https://docs.expo.dev/versions/v57.0.0/sdk/filesystem/) | Borrar los temporales nativos del picker y del manipulador tras enviar o fallar, para que la evidencia no quede en el celular (RNF-404). | Confiar en que el sistema operativo limpie la caché: la foto quedaría en disco un tiempo indefinido. |
 | [`expo-image`](https://docs.expo.dev/versions/v57.0.0/sdk/image/) | Mostrar la evidencia con `cachePolicy="none"` a la coordinación, a los catequistas del grupo y a la supervisión (RF-410, D-410). | `Image` de React Native: en Android cachea en disco y violaría RNF-101. |
+| [`tesseract.js`](https://github.com/naptha/tesseract.js) | OCR asistido en cliente para leer datos de la foto del comprobante solo cuando la persona lo solicita y sugerir campos editables (RF-411, RNF-406). La imagen se procesa localmente en el navegador/dispositivo; no se envía a un servicio OCR externo. | OCR en backend o servicio cloud: expondría evidencia sensible de menores y agrega costo/contrato. Sin OCR: no cubre la tarea solicitada. |
 
 ## Usuarios
 
@@ -92,6 +93,12 @@ Aprobadas por el usuario el 2026-11-11 (principio 1, supuesto A-09 del plan). Ni
 - El sistema deberá mostrar la evidencia solo a la coordinación, a los catequistas del grupo y a la supervisión.
 - El sistema deberá mostrar al apoderado el estado de sus justificaciones y, si fue rechazada, el motivo.
 
+### RF-411 Lectura asistida del comprobante
+- Cuando el apoderado o la coordinación adjunta una foto del comprobante, el sistema podrá ofrecer una acción opcional para leer datos de la foto.
+- El sistema deberá iniciar la lectura solo cuando la persona la solicite y deberá mostrar el resultado como sugerencia editable, sin crear ni enviar la justificación automáticamente.
+- El sistema deberá permitir corregir o descartar la sugerencia y completar el envío manual aunque la lectura falle, no encuentre datos o no esté disponible.
+- El sistema no deberá usar la lectura automática para aprobar, rechazar ni cambiar el estado de una justificación.
+
 ## Requisitos no funcionales
 
 - **RNF-401 Sencillez.** Un apoderado deberá completar una justificación en menos de 1 minuto: elegir la ausencia, la causa y la foto, y enviar (R9, R27).
@@ -99,6 +106,7 @@ Aprobadas por el usuario el 2026-11-11 (principio 1, supuesto A-09 del plan). Ni
 - **RNF-403 Evidencia protegida.** La evidencia solo deberá poder verse con enlaces de vigencia limitada y por personas autorizadas.
 - **RNF-404 Evidencia fuera del celular.** Si no hay conexión al enviar, el sistema deberá avisar con claridad que la justificación no se envió y no deberá guardar la evidencia para enviarla después (spec 001, RNF-101).
 - **RNF-405 Revisión con conexión.** La revisión de justificaciones requiere conexión, porque la evidencia nunca está en el celular.
+- **RNF-406 Lectura OCR asistida y segura.** La lectura automática del comprobante es opcional, se ejecuta solo a pedido del usuario y solo sugiere datos editables; nunca envía, aprueba ni rechaza por sí sola. El procesamiento usa la foto ya seleccionada en memoria/localmente, sin enviarla a un servicio OCR externo ni registrar su contenido o texto extraído en logs o telemetría. Si falla o no hay soporte, el flujo manual de RF-402 continúa sin bloqueo.
 
 ## Casos límite
 
@@ -115,14 +123,16 @@ Aprobadas por el usuario el 2026-11-11 (principio 1, supuesto A-09 del plan). Ni
 
 ## Fuera de alcance
 
-- Lectura automática (OCR) del comprobante: posterior al MVP.
 - Recibir justificaciones por WhatsApp de forma automática.
 - Chat entre apoderados y catequistas.
 - Justificaciones de catequistas.
+- Aprobación automática de justificaciones a partir del OCR (la revisión humana sigue siendo obligatoria).
 
 ## Criterios de finalización
 
 - Un apoderado abre su enlace en un celular sin la aplicación, ve la ausencia pendiente, adjunta una foto y envía en menos de 1 minuto.
+- Al adjuntar una foto, el usuario puede pedir "Leer datos de la foto"; el sistema muestra sugerencias editables y el usuario puede corregirlas o ignorarlas antes de enviar.
+- Si la lectura OCR falla o no está disponible, el usuario puede completar y enviar la justificación manualmente sin bloqueo.
 - Una justificación con una evidencia para tres fechas crea tres justificaciones ligadas a sus fechas.
 - La justificación aparece en el perfil del niño y en la bandeja de la coordinación; solo la coordinación puede aprobarla.
 - Tras aprobarla, la falta deja de contar para la regla de retiro.

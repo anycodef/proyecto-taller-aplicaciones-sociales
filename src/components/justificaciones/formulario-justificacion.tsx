@@ -11,12 +11,14 @@ import { ETIQUETAS_CAUSA } from "@/lib/justificaciones/causas";
 import { crearClienteJustificaciones } from "@/lib/justificaciones/cliente-justificaciones";
 import { MAXIMO_FOTOS } from "@/lib/justificaciones/evidencia";
 import type { FilaAusencias } from "@/lib/justificaciones/justificables";
+import { sugerirDesdeTextoOcr, type SugerenciaOcr } from "@/lib/justificaciones/ocr";
 import { AVISO_SIN_CONEXION, etiquetaFecha, etiquetaSesiones } from "@/lib/justificaciones/presentacion";
 import type { AusenciaRef, Causa } from "@/lib/justificaciones/tipos";
 import { explicarError } from "@/plataforma/api/errores";
 import { marcarBandejaDesactualizada } from "@/plataforma/justificaciones/bandeja-vigente";
 import type { ImagenLocal } from "@/plataforma/justificaciones/comprimir-foto";
 import { crearBorrador, enviarJustificacion, ErrorEnvio, type Borrador } from "@/plataforma/justificaciones/enviar-justificacion";
+import { leerTextoDeImagen } from "@/plataforma/justificaciones/leer-texto-ocr";
 import { useConexion } from "@/plataforma/justificaciones/usar-conexion";
 import { useSesion } from "@/plataforma/seguridad/contexto-sesion";
 import { colores, espacio, radio, tipografia } from "@/tema";
@@ -48,6 +50,9 @@ export function FormularioJustificacion({ titulo, filas, nombres, marcadasAlInic
   const [fotos, setFotos] = useState<ImagenLocal[]>([]);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [leyendoOcr, setLeyendoOcr] = useState(false);
+  const [sugerenciaOcr, setSugerenciaOcr] = useState<SugerenciaOcr | null>(null);
+  const [avisoOcr, setAvisoOcr] = useState<string | null>(null);
   const borrador = useRef<Borrador | null>(null);
 
   const opciones = filas.map((fila) => ({
@@ -59,12 +64,35 @@ export function FormularioJustificacion({ titulo, filas, nombres, marcadasAlInic
 
   const agregarFoto = async (desdeCamara: boolean) => {
     setAviso(null);
+    setAvisoOcr(null);
+    setSugerenciaOcr(null);
     const resultado = desdeCamara
       ? await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 1 })
       : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
     if (resultado.canceled) return;
     const nuevas = resultado.assets.map((a) => ({ uri: a.uri, ancho: a.width, alto: a.height }));
     setFotos((actuales) => [...actuales, ...nuevas].slice(0, MAXIMO_FOTOS));
+  };
+
+  const leerFoto = async () => {
+    const foto = fotos[0];
+    if (!foto) return;
+    setLeyendoOcr(true);
+    setAvisoOcr(null);
+    try {
+      const { texto } = await leerTextoDeImagen(foto.uri);
+      const sugerencia = sugerirDesdeTextoOcr(texto);
+      setSugerenciaOcr(sugerencia);
+      if (sugerencia.causa && !causa) setCausa(sugerencia.causa);
+      if (!sugerencia.causa && !sugerencia.fechas.length && !sugerencia.texto) {
+        setAvisoOcr("No se pudo leer texto claro en la foto. Puedes completar los datos manualmente.");
+      }
+    } catch {
+      setSugerenciaOcr(null);
+      setAvisoOcr("No se pudo leer la foto. Puedes completar los datos manualmente.");
+    } finally {
+      setLeyendoOcr(false);
+    }
   };
 
   const enviar = async () => {
@@ -126,6 +154,21 @@ export function FormularioJustificacion({ titulo, filas, nombres, marcadasAlInic
             <Boton etiqueta="Elegir de la galería" variante="enlace" alPresionar={() => void agregarFoto(false)} />
           </View>
         ) : null}
+        {fotos.length ? (
+          <View style={estilos.ocr}>
+            <Boton etiqueta={leyendoOcr ? "Leyendo foto..." : "Leer datos de la foto (opcional)"} variante="enlace" alPresionar={() => void leerFoto()} cargando={leyendoOcr} deshabilitado={leyendoOcr} />
+            <Text style={[tipografia.nota, estilos.suave]}>La lectura es solo una ayuda. Revisa los datos antes de enviar.</Text>
+            {avisoOcr ? <Aviso tono="advertencia" mensaje={avisoOcr} /> : null}
+            {sugerenciaOcr ? (
+              <View style={estilos.resultadoOcr}>
+                <Text style={tipografia.etiqueta}>Sugerencia detectada</Text>
+                {sugerenciaOcr.causa ? <Text style={tipografia.nota}>{`Causa sugerida: ${ETIQUETAS_CAUSA[sugerenciaOcr.causa]}`}</Text> : null}
+                {sugerenciaOcr.fechas.length ? <Text style={tipografia.nota}>{`Fechas detectadas: ${sugerenciaOcr.fechas.join(", ")}`}</Text> : null}
+                {sugerenciaOcr.texto ? <Text style={[tipografia.nota, estilos.suave]}>{`Texto leído: ${sugerenciaOcr.texto.slice(0, 180)}`}</Text> : <Text style={tipografia.nota}>No se detectó texto útil.</Text>}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </Paso>
 
       {aviso ? <Aviso tono="error" mensaje={aviso} /> : null}
@@ -166,4 +209,6 @@ const estilos = StyleSheet.create({
   fotos: { flexDirection: "row", flexWrap: "wrap", gap: espacio.s },
   foto: { width: espacio.xxl * 3, height: espacio.xxl * 4, borderRadius: radio.campo, backgroundColor: colores.neutroFondo },
   botones: { gap: espacio.s },
+  ocr: { gap: espacio.s },
+  resultadoOcr: { gap: espacio.xs, padding: espacio.m, borderRadius: radio.tarjeta, backgroundColor: colores.superficie, borderWidth: 1, borderColor: colores.borde },
 });

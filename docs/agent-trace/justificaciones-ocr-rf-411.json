@@ -1,0 +1,27 @@
+﻿{
+  "version": "1.0",
+  "id": "justificaciones-ocr-rf-411",
+  "tarea": "Tarea 4 - lectura OCR asistida opcional para justificaciones (spec 004)",
+  "agente": "opencode",
+  "modelo": "opencode/big-pickle",
+  "fecha": "2026-12-09",
+  "requisitos": ["RF-411", "RNF-406"],
+  "resumen": "Agrega lectura OCR local opcional en el formulario de justificación. El usuario decide cuándo leer la foto; se sugiere causa/fechas y el texto queda editable sin autoenvío. Si OCR falla, el flujo manual continúa.",
+  "archivos": [
+    "specs/004-justificaciones/spec.md",
+    "specs/004-justificaciones/plan.md",
+    "src/lib/justificaciones/ocr.ts",
+    "src/lib/justificaciones/__tests__/ocr.test.ts",
+    "src/plataforma/justificaciones/leer-texto-ocr.ts",
+    "src/plataforma/justificaciones/__tests__/leer-texto-ocr.test.ts",
+    "src/components/justificaciones/formulario-justificacion.tsx",
+    "src/__tests__/familia-justificar-ocr.test.tsx",
+    "package.json"
+  ],
+  "evidencia": {
+    "typecheck": "npm run typecheck (PASS)",
+    "lint": "npm run lint (PASS)",
+    "tests": "npx jest --config jest.config.js --runInBand src/lib/justificaciones/__tests__/ocr.test.ts src/plataforma/justificaciones/__tests__/leer-texto-ocr.test.ts src/__tests__/familia-justificar-ocr.test.tsx src/__tests__/familia-justificar.test.tsx (PASS, 7+4 tests)"
+  },
+  "notas": "No se ejecutó npm test completo en esta pasada. OCR usa tesseract.js local; no envía imagen a servicios externos ni registra contenido OCR."
+}
