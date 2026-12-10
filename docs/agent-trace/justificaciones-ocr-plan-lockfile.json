@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "id": "justificaciones-ocr-plan-lockfile",
+  "tarea": "Reparar plan 004 y sincronizar el lockfile con tesseract.js (corrige la rama de OCR)",
+  "agente": "claude-code",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-09",
+  "requisitos": ["RF-411", "RNF-406"],
+  "resumen": "Restaura specs/004-justificaciones/plan.md desde main (la rama lo guardó con BOM y tildes rotas) y aplica solo los cambios reales: filas de RF-411 y RNF-406, tesseract.js entre las dependencias y OCR fuera del alcance solo para la aprobación automática. Actualiza package-lock.json con tesseract.js y sus dependencias.",
+  "archivos": [
+    "specs/004-justificaciones/plan.md",
+    "package-lock.json"
+  ],
+  "evidencia": {
+    "typecheck": "npm run typecheck (PASS)",
+    "lint": "npm run lint (PASS)",
+    "tests": "npm run test:app (99 suites, 500 tests, PASS en la segunda corrida; una corrida previa tuvo un fallo intermitente de leer-texto-ocr.test.ts no reproducido)"
+  },
+  "notas": "No se ejecutaron los tests de la API (npm --prefix api test); la rama no toca api/. La lectura OCR no se ha probado en un Android real."
+}
