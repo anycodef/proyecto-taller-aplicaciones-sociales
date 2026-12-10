@@ -83,7 +83,6 @@ export function FormularioJustificacion({ titulo, filas, nombres, marcadasAlInic
       const { texto } = await leerTextoDeImagen(foto.uri);
       const sugerencia = sugerirDesdeTextoOcr(texto);
       setSugerenciaOcr(sugerencia);
-      if (sugerencia.causa && !causa) setCausa(sugerencia.causa);
       if (!sugerencia.causa && !sugerencia.fechas.length && !sugerencia.texto) {
         setAvisoOcr("No se pudo leer texto claro en la foto. Puedes completar los datos manualmente.");
       }
@@ -163,6 +162,9 @@ export function FormularioJustificacion({ titulo, filas, nombres, marcadasAlInic
               <View style={estilos.resultadoOcr}>
                 <Text style={tipografia.etiqueta}>Sugerencia detectada</Text>
                 {sugerenciaOcr.causa ? <Text style={tipografia.nota}>{`Causa sugerida: ${ETIQUETAS_CAUSA[sugerenciaOcr.causa]}`}</Text> : null}
+                {sugerenciaOcr.causa && causas.includes(sugerenciaOcr.causa) && causa !== sugerenciaOcr.causa ? (
+                  <Boton etiqueta="Usar esta causa" variante="enlace" alPresionar={() => setCausa(sugerenciaOcr.causa ?? null)} />
+                ) : null}
                 {sugerenciaOcr.fechas.length ? <Text style={tipografia.nota}>{`Fechas detectadas: ${sugerenciaOcr.fechas.join(", ")}`}</Text> : null}
                 {sugerenciaOcr.texto ? <Text style={[tipografia.nota, estilos.suave]}>{`Texto leído: ${sugerenciaOcr.texto.slice(0, 180)}`}</Text> : <Text style={tipografia.nota}>No se detectó texto útil.</Text>}
               </View>

@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "id": "justificaciones-ocr-sin-preseleccion",
+  "tarea": "El OCR sugiere la causa pero no la selecciona solo (RF-411)",
+  "agente": "claude-code",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-09",
+  "requisitos": ["RF-411", "RNF-406"],
+  "resumen": "Quita la preselección automática de la causa tras leer la foto. La sugerencia se muestra y un botón Usar esta causa la aplica solo cuando la persona lo pide; hasta entonces Enviar sigue deshabilitado.",
+  "archivos": [
+    "src/components/justificaciones/formulario-justificacion.tsx",
+    "src/__tests__/familia-justificar-ocr.test.tsx"
+  ],
+  "evidencia": {
+    "typecheck": "npm run typecheck (PASS)",
+    "lint": "npm run lint (PASS)",
+    "tests": "src/__tests__/familia-justificar-ocr.test.tsx y familia-justificar.test.tsx (PASS)"
+  },
+  "notas": "El test comprueba que Enviar queda deshabilitado tras leer la foto y se habilita solo al pulsar Usar esta causa."
+}

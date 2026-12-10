@@ -65,6 +65,10 @@ test("RF-411: leer datos de la foto sugiere causa y no envia automaticamente", a
   expect(screen.getByText(/Causa sugerida: Salud del niño/)).toBeTruthy();
   expect(screen.getByText(/Fechas detectadas: 08\/11\/2026/)).toBeTruthy();
   expect(enviar).not.toHaveBeenCalled();
+  expect(botonEnviar().props.accessibilityState?.disabled).toBeTruthy();
+  fireEvent.press(screen.getByText("Usar esta causa"));
+  await waitFor(() => expect(botonEnviar().props.accessibilityState?.disabled).toBeFalsy());
+  expect(enviar).not.toHaveBeenCalled();
 });
 
 test("RF-411 RNF-406: si OCR falla el envio manual sigue disponible", async () => {
