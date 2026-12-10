@@ -4,7 +4,7 @@ import { recognize } from "tesseract.js";
 
 jest.mock("tesseract.js", () => ({
   recognize: jest.fn(async () => ({ data: { text: "Clinica San Jose\nFecha 08/11/2026" } })),
-}), { virtual: true });
+}));
 
 test("RF-411 RNF-406: lee texto OCR localmente y devuelve sugerencia editable", async () => {
   const resultado = await leerTextoDeImagen("file:///foto.jpg");

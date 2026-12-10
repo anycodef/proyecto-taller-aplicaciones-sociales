@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "id": "justificaciones-ocr-test-sin-virtual",
+  "tarea": "Quitar el fallo intermitente de leer-texto-ocr.test.ts",
+  "agente": "claude-code",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-10",
+  "requisitos": ["RF-411", "RNF-406"],
+  "resumen": "El test fallaba en la suite completa cuando corría después de otros tests que cargan tesseract.js real: el mock con { virtual: true } no se aplicaba y se llamaba a la librería real, que descargaba spa.traineddata a la raíz. Se quita virtual porque el paquete ya está instalado.",
+  "archivos": [
+    "src/plataforma/justificaciones/__tests__/leer-texto-ocr.test.ts"
+  ],
+  "evidencia": {
+    "tests": "Reproducido con 4 archivos en ese orden (FAIL) y corregido (PASS dos veces); npm run test:app 99 suites, 502 tests PASS"
+  },
+  "notas": "La causa exacta de que virtual falle según el orden no se investigó más; la evidencia es la reproducción y la corrección."
+}
