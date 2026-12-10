@@ -5,6 +5,8 @@ import DetalleLote from "@/app/(equipo)/coordinacion/justificaciones/[loteId]";
 import { VisorEvidencia } from "@/components/justificaciones/visor-evidencia";
 import { AVISO_SIN_CONEXION } from "@/lib/justificaciones/presentacion";
 
+import * as lectorOcr from "@/plataforma/justificaciones/leer-texto-ocr";
+
 import { loteEnBandeja, montarComoCoordinacion } from "./soporte/coordinacion";
 
 const imagenes: { source: { uri: string }; cachePolicy: string }[] = [];
@@ -12,6 +14,9 @@ jest.mock("expo-image", () => ({ Image: (props: { source: { uri: string }; cache
 jest.mock("@react-native-community/netinfo", () => ({
   __esModule: true,
   default: { fetch: jest.fn(async () => ({ isConnected: true })), addEventListener: jest.fn(() => () => undefined) },
+}));
+jest.mock("@/plataforma/justificaciones/leer-texto-ocr", () => ({
+  leerTextoDeImagen: jest.fn(async () => ({ texto: "Clinica San Jose Fecha 08/11/2026 fiebre" })),
 }));
 jest.mock("expo-router", () => ({ ...jest.requireActual("expo-router"), useLocalSearchParams: () => ({ loteId: "lote-1" }) }));
 
@@ -31,6 +36,27 @@ test("RNF-403: el visor usa cachePolicy none y pide una SAS nueva al abrir", asy
   render(<VisorEvidencia justificacionId="j-1" obtener={obtener} />);
   await waitFor(() => expect(obtener).toHaveBeenCalledTimes(2));
   expect(imagenes.every((i) => i.cachePolicy === "none" && i.source.uri === evidencia.archivos[0].url)).toBe(true);
+});
+
+test("RF-411: la coordinación lee la foto bajo demanda y no se guarda nada", async () => {
+  const obtener = jest.fn(async () => evidencia);
+  render(<VisorEvidencia justificacionId="j-1" obtener={obtener} />);
+  const boton = await screen.findByText("Leer datos de la foto (opcional)");
+  expect(lectorOcr.leerTextoDeImagen).not.toHaveBeenCalled();
+  fireEvent.press(boton);
+  expect(await screen.findByText("Sugerencia detectada")).toBeTruthy();
+  expect(screen.getByText(/Causa sugerida: Salud del niño/)).toBeTruthy();
+  expect(screen.getByText(/Fechas detectadas: 08\/11\/2026/)).toBeTruthy();
+  expect(lectorOcr.leerTextoDeImagen).toHaveBeenCalledWith(evidencia.archivos[0].url);
+  expect(obtener).toHaveBeenCalledTimes(1);
+});
+
+test("RF-411: si la lectura falla, la coordinación sigue viendo la foto", async () => {
+  jest.mocked(lectorOcr.leerTextoDeImagen).mockRejectedValueOnce(new Error("ocr fallo"));
+  render(<VisorEvidencia justificacionId="j-1" obtener={jest.fn(async () => evidencia)} />);
+  fireEvent.press(await screen.findByText("Leer datos de la foto (opcional)"));
+  expect(await screen.findByText("No se pudo leer la foto. Revísala a simple vista.")).toBeTruthy();
+  expect(imagenes.some((i) => i.source.uri === evidencia.archivos[0].url)).toBe(true);
 });
 
 test("RNF-405: sin conexión muestra un aviso y no pide la evidencia", async () => {

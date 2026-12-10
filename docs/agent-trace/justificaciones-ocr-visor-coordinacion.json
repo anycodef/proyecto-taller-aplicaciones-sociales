@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "id": "justificaciones-ocr-visor-coordinacion",
+  "tarea": "La coordinación puede leer la foto de la evidencia con OCR bajo demanda (RF-411)",
+  "agente": "claude-code",
+  "modelo": "claude-sonnet-5-5",
+  "fecha": "2026-12-10",
+  "requisitos": ["RF-411", "RNF-406"],
+  "resumen": "El visor de evidencia ofrece Leer datos de la foto (opcional). El texto se calcula en el equipo de quien lo pide, no se guarda ni se envía al servidor y no cambia el estado de la justificación. Sin cambios en api/. Spec y plan de 004 actualizados con la redacción mínima.",
+  "archivos": [
+    "src/components/justificaciones/visor-evidencia.tsx",
+    "src/__tests__/coordinacion-detalle.test.tsx",
+    "specs/004-justificaciones/spec.md",
+    "specs/004-justificaciones/plan.md"
+  ],
+  "evidencia": {
+    "typecheck": "npm run typecheck (PASS)",
+    "lint": "npm run lint (PASS)",
+    "tests": "npm run test:app (99 suites, 502 tests, PASS)"
+  },
+  "notas": "Pendiente: verificar en el navegador real que tesseract.js lee una URL temporal de Azure Blob (CORS del almacenamiento permite GET desde el origen web). La CSP de public/staticwebapp.config.json (Azure SWA) bloquearía el OCR si la web se publica allí."
+}

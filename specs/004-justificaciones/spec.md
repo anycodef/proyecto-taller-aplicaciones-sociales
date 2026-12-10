@@ -97,6 +97,7 @@ Aprobadas por el usuario el 2026-11-11 (principio 1, supuesto A-09 del plan). Ni
 - Cuando el apoderado o la coordinación adjunta una foto del comprobante, el sistema podrá ofrecer una acción opcional para leer datos de la foto.
 - El sistema deberá iniciar la lectura solo cuando la persona la solicite y deberá mostrar el resultado como sugerencia editable, sin crear ni enviar la justificación automáticamente.
 - El sistema deberá permitir corregir o descartar la sugerencia y completar el envío manual aunque la lectura falle, no encuentre datos o no esté disponible.
+- Cuando la coordinación abre la evidencia de una justificación, el sistema podrá ofrecer la misma lectura opcional sobre esa foto; el texto se calcula en ese momento en el equipo de quien la pide y no se guarda ni se envía al servidor.
 - El sistema no deberá usar la lectura automática para aprobar, rechazar ni cambiar el estado de una justificación.
 
 ## Requisitos no funcionales

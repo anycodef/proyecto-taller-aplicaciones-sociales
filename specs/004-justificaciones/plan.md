@@ -16,7 +16,7 @@
 | RF-408 | Bandeja de pendientes del ciclo; aprobar/rechazar solo coordinación o delegado; reofrecer tras rechazo. |
 | RF-409 | Puertos de consulta que consumen 003 (cómputo de falta), 006 (aptitud) y 007 (riesgo). |
 | RF-410 | Estado visible para catequistas del grupo (también sin conexión), evidencia solo a coordinación, catequistas del grupo y supervisión; estado y motivo para la familia. |
-| RF-411 | Lectura OCR opcional de la foto, solo a pedido, que sugiere causa y fechas editables; nunca envía ni aprueba. |
+| RF-411 | Lectura OCR opcional de la foto, solo a pedido, que sugiere causa y fechas editables; nunca envía ni aprueba. También la ofrece el visor de evidencia a la coordinación, calculada al momento y sin guardarse. |
 | RNF-401 | Flujo de una pantalla, ausencias preseleccionadas, medición en campo < 1 min. |
 | RNF-402 | Compresión iterativa en el cliente a < 300 KB por foto. |
 | RNF-403 | Contenedor privado; URLs SAS de usuario delegado de 5 min; lectura auditada. |
